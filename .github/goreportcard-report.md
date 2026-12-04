@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (96.2%)
+**Grade: A+** (96.5%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 40 |
-| Issues | 17 |
+| Issues | 16 |
 
 ## Checks
 
@@ -14,7 +14,7 @@
 | gofmt | 100% |
 | go_vet | 100% |
 | ineffassign | 100% |
-| gocyclo | 67% |
+| gocyclo | 70% |
 | license | 100% |
 | misspell | 90% |
 
@@ -22,29 +22,27 @@
 
 ### gocyclo
 
-- `cmd/server/main.go`
-  - Line 64: cyclomatic complexity 35 for function runCLI
-- `internal/common/color.go`
-  - Line 89: cyclomatic complexity 27 for function GetCardColors
-- `cmd/examples/main.go`
-  - Line 20: cyclomatic complexity 24 for function main
-- `internal/fetchers/repo.go`
-  - Line 80: cyclomatic complexity 23 for function FetchRepo
-- `internal/cards/top_languages.go`
-  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
 - `internal/api/top_langs.go`
   - Line 16: cyclomatic complexity 18 for function TopLangsHandler
-- `internal/cards/stats.go`
-  - Line 59: cyclomatic complexity 40 for function RenderStatsCard
-- `internal/common/fmt.go`
-  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
-- `internal/api/stats.go`
-  - Line 16: cyclomatic complexity 23 for function StatsHandler
+- `cmd/server/main.go`
+  - Line 64: cyclomatic complexity 35 for function runCLI
+- `cmd/examples/main.go`
+  - Line 20: cyclomatic complexity 24 for function main
+- `internal/cards/top_languages.go`
+  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
 - `internal/api/cli.go`
   - Line 77: cyclomatic complexity 22 for function GenerateStatsCard
   - Line 312: cyclomatic complexity 18 for function GenerateTopLangsCard
 - `internal/fetchers/top_languages.go`
   - Line 71: cyclomatic complexity 21 for function FetchTopLanguages
+- `internal/cards/stats.go`
+  - Line 59: cyclomatic complexity 40 for function RenderStatsCard
+- `internal/common/fmt.go`
+  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
+- `internal/fetchers/repo.go`
+  - Line 80: cyclomatic complexity 23 for function FetchRepo
+- `internal/api/stats.go`
+  - Line 16: cyclomatic complexity 23 for function StatsHandler
 - `internal/cards/wakatime.go`
   - Line 46: cyclomatic complexity 21 for function RenderWakaTimeCard
 - `internal/fetchers/stats.go`
@@ -52,6 +50,9 @@
 
 ### misspell
 
+- `README.de.md`
+  - Line 175: "Konfiguration" is a misspelling of "Configuration"
+  - Line 293: "Konfiguration" is a misspelling of "Configuration"
 - `README.it.md`
   - Line 125: "Progresso" is a misspelling of "Progression"
   - Line 182: "configurare" is a misspelling of "configure"
@@ -65,9 +66,6 @@
   - Line 178: "Contribuito" is a misspelling of "Contribution"
   - Line 241: "activit" is a misspelling of "activist"
   - Line 253: "activit" is a misspelling of "activist"
-- `README.de.md`
-  - Line 175: "Konfiguration" is a misspelling of "Configuration"
-  - Line 293: "Konfiguration" is a misspelling of "Configuration"
 
 ---
 
