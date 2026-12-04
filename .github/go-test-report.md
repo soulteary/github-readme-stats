@@ -4,11 +4,11 @@
 
 | Metric | Value |
 | --- | --- |
-| Total | 16 |
-| Passed | 16 |
+| Total | 17 |
+| Passed | 17 |
 | Failed | 0 |
 | Skipped | 0 |
-| Coverage | 5.97% |
+| Coverage | 6.14% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -19,7 +19,7 @@
 | cmd/server | no\_tests | 0 | 0 | 0.00% |
 | internal/api | no\_tests | 0 | 0 | 0.00% |
 | internal/cards | no\_tests | 0 | 0 | 0.00% |
-| internal/common | pass | 16 | 0 | 21.94% |
+| internal/common | pass | 17 | 0 | 22.58% |
 | internal/fetchers | no\_tests | 0 | 0 | 0.00% |
 | internal/themes | no\_tests | 0 | 0 | 0.00% |
 | internal/translations | no\_tests | 0 | 0 | 0.00% |
