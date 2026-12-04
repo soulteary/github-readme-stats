@@ -271,6 +271,29 @@ func FetchTotalCommits(username string) (int, error) {
 	return result.TotalCount, nil
 }
 
+func statsGraphQLError(res *GraphQLResponse) error {
+	if len(res.Errors) > 0 {
+		if res.Errors[0].Type == "NOT_FOUND" {
+			return common.NewCustomError(
+				res.Errors[0].Message,
+				common.ErrorTypeUserNotFound,
+			)
+		}
+		if res.Errors[0].Message != "" {
+			msg := strings.Split(res.Errors[0].Message, "\n")[0]
+			if len(msg) > 90 {
+				msg = msg[:90]
+			}
+			return common.NewCustomError(msg, res.Errors[0].Type)
+		}
+		return common.NewCustomError(
+			"Something went wrong while trying to retrieve the stats data using the GraphQL API.",
+			common.ErrorTypeGraphQLError,
+		)
+	}
+	return nil
+}
+
 // FetchStats fetches stats for a given username
 func FetchStats(
 	username string,
@@ -303,25 +326,8 @@ func FetchStats(
 		return nil, err
 	}
 
-	// Handle GraphQL errors
-	if len(res.Errors) > 0 {
-		if res.Errors[0].Type == "NOT_FOUND" {
-			return nil, common.NewCustomError(
-				res.Errors[0].Message,
-				common.ErrorTypeUserNotFound,
-			)
-		}
-		if res.Errors[0].Message != "" {
-			msg := strings.Split(res.Errors[0].Message, "\n")[0]
-			if len(msg) > 90 {
-				msg = msg[:90]
-			}
-			return nil, common.NewCustomError(msg, res.Errors[0].Type)
-		}
-		return nil, common.NewCustomError(
-			"Something went wrong while trying to retrieve the stats data using the GraphQL API.",
-			common.ErrorTypeGraphQLError,
-		)
+	if err := statsGraphQLError(res); err != nil {
+		return nil, err
 	}
 
 	user := res.Data.User
