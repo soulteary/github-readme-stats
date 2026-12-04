@@ -145,6 +145,25 @@ func TestGetCardColors_GradientBgColor(t *testing.T) {
 	}
 }
 
+func TestGetCardColorsRingFallback(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		ring string
+		want string
+	}{
+		{name: "explicit ring color", ring: "#abcdef", want: "#abcdef"},
+		{name: "invalid hex digits", ring: "gggggg", want: "#123456"},
+		{name: "ring gradient uses the title color", ring: "90,ff0000,00ff00", want: "#123456"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			colors := GetCardColors(map[string]string{"title_color": "123456", "ring_color": test.ring})
+			if colors.RingColor != test.want {
+				t.Errorf("ring color for %q = %q, want %q", test.ring, colors.RingColor, test.want)
+			}
+		})
+	}
+}
+
 func TestFallbackColor_BgColorPrefix(t *testing.T) {
 	tests := []struct {
 		name        string
