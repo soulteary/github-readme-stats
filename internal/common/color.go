@@ -113,20 +113,7 @@ func GetCardColors(args map[string]string) CardColors {
 		titleColor = "#" + defaultTheme.TitleColor
 	}
 
-	// Get ring color - use titleColor as fallback (like JavaScript version)
-	ringColorInput := args["ring_color"]
-	if ringColorInput == "" {
-		ringColorInput = selectedTheme.RingColor
-	}
-	ringColor := FallbackColor(
-		ringColorInput,
-		titleColor, // Use titleColor as fallback, not selectedTheme.RingColor
-	)
-	if ringColor == nil {
-		ringColor = titleColor
-	} else if ringColorStr, ok := ringColor.(string); ok && (ringColorStr == "" || ringColorStr == "#") {
-		ringColor = titleColor
-	}
+	ringColor := cardRingColor(args["ring_color"], selectedTheme.RingColor, titleColor)
 
 	iconColor := FallbackColor(
 		args["icon_color"],
@@ -166,41 +153,42 @@ func GetCardColors(args map[string]string) CardColors {
 		borderColor = "#" + defaultBorderColor
 	}
 
-	// Convert to strings and ensure they have # prefix
-	titleColorStr, _ := titleColor.(string)
-	if titleColorStr != "" && !strings.HasPrefix(titleColorStr, "#") {
-		titleColorStr = "#" + titleColorStr
-	}
-
-	ringColorStr, _ := ringColor.(string)
+	titleColorStr := hexColorString(titleColor)
+	ringColorStr := hexColorString(ringColor)
 	if ringColorStr == "" || ringColorStr == "#" {
-		// If ringColor is empty or invalid, use titleColor as fallback
 		ringColorStr = titleColorStr
-	} else if !strings.HasPrefix(ringColorStr, "#") {
-		ringColorStr = "#" + ringColorStr
-	}
-
-	iconColorStr, _ := iconColor.(string)
-	if iconColorStr != "" && !strings.HasPrefix(iconColorStr, "#") {
-		iconColorStr = "#" + iconColorStr
-	}
-
-	textColorStr, _ := textColor.(string)
-	if textColorStr != "" && !strings.HasPrefix(textColorStr, "#") {
-		textColorStr = "#" + textColorStr
-	}
-
-	borderColorStr, _ := borderColor.(string)
-	if borderColorStr != "" && !strings.HasPrefix(borderColorStr, "#") {
-		borderColorStr = "#" + borderColorStr
 	}
 
 	return CardColors{
 		TitleColor:  titleColorStr,
-		IconColor:   iconColorStr,
-		TextColor:   textColorStr,
+		IconColor:   hexColorString(iconColor),
+		TextColor:   hexColorString(textColor),
 		BgColor:     bgColor,
-		BorderColor: borderColorStr,
+		BorderColor: hexColorString(borderColor),
 		RingColor:   ringColorStr,
 	}
+}
+
+func hexColorString(color interface{}) string {
+	s, _ := color.(string)
+	if s != "" && !strings.HasPrefix(s, "#") {
+		return "#" + s
+	}
+	return s
+}
+
+func cardRingColor(input, themeColor string, titleColor interface{}) interface{} {
+	if input == "" {
+		input = themeColor
+	}
+	ringColor := FallbackColor(
+		input,
+		titleColor, // Use titleColor as fallback, not themeColor
+	)
+	if ringColor == nil {
+		ringColor = titleColor
+	} else if ringColorStr, ok := ringColor.(string); ok && (ringColorStr == "" || ringColorStr == "#") {
+		ringColor = titleColor
+	}
+	return ringColor
 }
