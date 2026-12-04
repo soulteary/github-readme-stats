@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (96.5%)
+**Grade: A+** (97.1%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 40 |
-| Issues | 16 |
+| Issues | 14 |
 
 ## Checks
 
@@ -13,8 +13,8 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 70% |
 | ineffassign | 100% |
+| gocyclo | 75% |
 | license | 100% |
 | misspell | 90% |
 
@@ -24,20 +24,10 @@
 
 - `internal/cards/stats.go`
   - Line 59: cyclomatic complexity 40 for function RenderStatsCard
-- `internal/common/fmt.go`
-  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
-- `cmd/server/main.go`
-  - Line 64: cyclomatic complexity 35 for function runCLI
-- `cmd/examples/main.go`
-  - Line 20: cyclomatic complexity 24 for function main
-- `internal/cards/top_languages.go`
-  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
-- `internal/fetchers/stats.go`
-  - Line 275: cyclomatic complexity 18 for function FetchStats
-- `internal/fetchers/repo.go`
-  - Line 80: cyclomatic complexity 23 for function FetchRepo
 - `internal/api/stats.go`
   - Line 16: cyclomatic complexity 23 for function StatsHandler
+- `internal/cards/top_languages.go`
+  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
 - `internal/api/cli.go`
   - Line 77: cyclomatic complexity 22 for function GenerateStatsCard
   - Line 312: cyclomatic complexity 18 for function GenerateTopLangsCard
@@ -45,15 +35,17 @@
   - Line 71: cyclomatic complexity 21 for function FetchTopLanguages
 - `internal/cards/wakatime.go`
   - Line 46: cyclomatic complexity 21 for function RenderWakaTimeCard
+- `internal/common/fmt.go`
+  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
+- `cmd/examples/main.go`
+  - Line 20: cyclomatic complexity 24 for function main
+- `internal/fetchers/repo.go`
+  - Line 80: cyclomatic complexity 23 for function FetchRepo
 - `internal/api/top_langs.go`
   - Line 16: cyclomatic complexity 18 for function TopLangsHandler
 
 ### misspell
 
-- `internal/translations/translations.go`
-  - Line 178: "Contribuito" is a misspelling of "Contribution"
-  - Line 241: "activit" is a misspelling of "activist"
-  - Line 253: "activit" is a misspelling of "activist"
 - `README.it.md`
   - Line 125: "Progresso" is a misspelling of "Progression"
   - Line 182: "configurare" is a misspelling of "configure"
@@ -66,6 +58,10 @@
   - Line 293: "Konfiguration" is a misspelling of "Configuration"
 - `internal/themes/themes.go`
   - Line 181: "darcula" is a misspelling of "dracula"
+- `internal/translations/translations.go`
+  - Line 178: "Contribuito" is a misspelling of "Contribution"
+  - Line 241: "activit" is a misspelling of "activist"
+  - Line 253: "activit" is a misspelling of "activist"
 
 ---
 
