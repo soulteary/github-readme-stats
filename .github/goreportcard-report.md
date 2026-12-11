@@ -22,36 +22,30 @@
 
 ### gocyclo
 
-- `internal/fetchers/repo.go`
-  - Line 80: cyclomatic complexity 23 for function FetchRepo
+- `internal/cards/stats.go`
+  - Line 59: cyclomatic complexity 40 for function RenderStatsCard
 - `internal/api/stats.go`
   - Line 16: cyclomatic complexity 23 for function StatsHandler
+- `internal/cards/top_languages.go`
+  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
 - `internal/fetchers/top_languages.go`
   - Line 71: cyclomatic complexity 21 for function FetchTopLanguages
+- `internal/common/fmt.go`
+  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
+- `cmd/examples/main.go`
+  - Line 20: cyclomatic complexity 24 for function main
+- `internal/fetchers/repo.go`
+  - Line 80: cyclomatic complexity 23 for function FetchRepo
+- `internal/api/cli.go`
+  - Line 77: cyclomatic complexity 22 for function GenerateStatsCard
+  - Line 312: cyclomatic complexity 18 for function GenerateTopLangsCard
 - `internal/cards/wakatime.go`
   - Line 46: cyclomatic complexity 21 for function RenderWakaTimeCard
 - `internal/api/top_langs.go`
   - Line 16: cyclomatic complexity 18 for function TopLangsHandler
-- `internal/common/fmt.go`
-  - Line 184: cyclomatic complexity 39 for function WrapTextByPixelWidth
-- `internal/cards/top_languages.go`
-  - Line 62: cyclomatic complexity 22 for function RenderTopLanguages
-- `internal/api/cli.go`
-  - Line 77: cyclomatic complexity 22 for function GenerateStatsCard
-  - Line 312: cyclomatic complexity 18 for function GenerateTopLangsCard
-- `internal/cards/stats.go`
-  - Line 59: cyclomatic complexity 40 for function RenderStatsCard
-- `cmd/examples/main.go`
-  - Line 20: cyclomatic complexity 24 for function main
 
 ### misspell
 
-- `internal/themes/themes.go`
-  - Line 181: "darcula" is a misspelling of "dracula"
-- `internal/translations/translations.go`
-  - Line 178: "Contribuito" is a misspelling of "Contribution"
-  - Line 241: "activit" is a misspelling of "activist"
-  - Line 253: "activit" is a misspelling of "activist"
 - `README.it.md`
   - Line 125: "Progresso" is a misspelling of "Progression"
   - Line 182: "configurare" is a misspelling of "configure"
@@ -62,6 +56,12 @@
 - `README.de.md`
   - Line 175: "Konfiguration" is a misspelling of "Configuration"
   - Line 293: "Konfiguration" is a misspelling of "Configuration"
+- `internal/themes/themes.go`
+  - Line 181: "darcula" is a misspelling of "dracula"
+- `internal/translations/translations.go`
+  - Line 178: "Contribuito" is a misspelling of "Contribution"
+  - Line 241: "activit" is a misspelling of "activist"
+  - Line 253: "activit" is a misspelling of "activist"
 
 ---
 
