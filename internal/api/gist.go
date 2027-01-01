@@ -1,31 +1,31 @@
 package api
 
 import (
+	"io"
 	"net/http"
 	"strconv"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-readme-stats/internal/cards"
 	"github.com/soulteary/github-readme-stats/internal/common"
 	"github.com/soulteary/github-readme-stats/internal/fetchers"
 )
 
 // GistHandler handles the /api/gist route
-func GistHandler(c *gin.Context) {
-	// Get query parameters
-	id := c.Query("id")
-	titleColor := c.Query("title_color")
-	iconColor := c.Query("icon_color")
-	textColor := c.Query("text_color")
-	bgColor := c.Query("bg_color")
-	theme := c.Query("theme")
-	showOwner := c.Query("show_owner")
-	cacheSeconds := c.Query("cache_seconds")
-	borderRadius := c.Query("border_radius")
-	borderColor := c.Query("border_color")
-	hideBorder := c.Query("hide_border")
+func GistHandler(w http.ResponseWriter, req *http.Request) {
+	query := req.URL.Query()
+	id := query.Get("id")
+	titleColor := query.Get("title_color")
+	iconColor := query.Get("icon_color")
+	textColor := query.Get("text_color")
+	bgColor := query.Get("bg_color")
+	theme := query.Get("theme")
+	showOwner := query.Get("show_owner")
+	cacheSeconds := query.Get("cache_seconds")
+	borderRadius := query.Get("border_radius")
+	borderColor := query.Get("border_color")
+	hideBorder := query.Get("hide_border")
 
-	c.Header("Content-Type", "image/svg+xml")
+	w.Header().Set("Content-Type", "image/svg+xml")
 
 	// Guard access
 	colors := map[string]string{
@@ -36,16 +36,17 @@ func GistHandler(c *gin.Context) {
 		"theme":        theme,
 	}
 
-	accessResult := common.GuardAccess(c.Writer, id, "gist", colors)
+	accessResult := common.GuardAccess(w, id, "gist", colors)
 	if !accessResult.IsPassed {
-		c.String(http.StatusForbidden, accessResult.Response)
+		// GuardAccess already set the status. Preserve the existing response body.
+		io.WriteString(w, accessResult.Response)
 		return
 	}
 
 	// Fetch gist data
 	gistData, err := fetchers.FetchGist(id)
 	if err != nil {
-		common.SetErrorCacheHeaders(c.Writer)
+		common.SetErrorCacheHeaders(w)
 		showRepoLink := true
 		if _, ok := err.(*common.MissingParamError); ok {
 			showRepoLink = false
@@ -56,7 +57,8 @@ func GistHandler(c *gin.Context) {
 			RenderOptions:    colors,
 			ShowRepoLink:     showRepoLink,
 		})
-		c.String(http.StatusOK, errorSVG)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -73,7 +75,7 @@ func GistHandler(c *gin.Context) {
 		common.GistCardTTL.Min,
 		common.GistCardTTL.Max,
 	)
-	common.SetCacheHeaders(c.Writer, cacheSecondsInt)
+	common.SetCacheHeaders(w, cacheSecondsInt)
 
 	// Parse options
 	borderRadiusFloat := 4.5
@@ -96,5 +98,6 @@ func GistHandler(c *gin.Context) {
 		HideBorder:   common.ParseBoolean(hideBorder) != nil && *common.ParseBoolean(hideBorder),
 	})
 
-	c.String(http.StatusOK, cardSVG)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, cardSVG)
 }

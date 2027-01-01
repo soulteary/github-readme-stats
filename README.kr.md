@@ -476,7 +476,7 @@ GET /api/wakatime?username=USERNAME
 모든 주요 기능이 구현되었습니다:
 
 - ✅ 프로젝트 기본 구조
-- ✅ HTTP 서버 (Gin)
+- ✅ HTTP 서버 (`net/http`)
 - ✅ GitHub API 통합 (GraphQL + REST)
 - ✅ 재시도 메커니즘 및 다중 PAT 지원
 - ✅ 캐시 처리

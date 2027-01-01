@@ -1,11 +1,11 @@
 package api
 
 import (
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-readme-stats/internal/cards"
 	"github.com/soulteary/github-readme-stats/internal/common"
 	"github.com/soulteary/github-readme-stats/internal/fetchers"
@@ -13,31 +13,31 @@ import (
 )
 
 // TopLangsHandler handles the /api/top-langs route
-func TopLangsHandler(c *gin.Context) {
-	// Get query parameters
-	username := c.Query("username")
-	hide := c.Query("hide")
-	hideTitle := c.Query("hide_title")
-	hideBorder := c.Query("hide_border")
-	cardWidth := c.Query("card_width")
-	titleColor := c.Query("title_color")
-	textColor := c.Query("text_color")
-	bgColor := c.Query("bg_color")
-	theme := c.Query("theme")
-	layout := c.Query("layout")
-	langsCount := c.Query("langs_count")
-	excludeRepo := c.Query("exclude_repo")
-	sizeWeight := c.Query("size_weight")
-	countWeight := c.Query("count_weight")
-	customTitle := c.Query("custom_title")
-	locale := c.Query("locale")
-	borderRadius := c.Query("border_radius")
-	borderColor := c.Query("border_color")
-	disableAnimations := c.Query("disable_animations")
-	hideProgress := c.Query("hide_progress")
-	statsFormat := c.Query("stats_format")
+func TopLangsHandler(w http.ResponseWriter, req *http.Request) {
+	query := req.URL.Query()
+	username := query.Get("username")
+	hide := query.Get("hide")
+	hideTitle := query.Get("hide_title")
+	hideBorder := query.Get("hide_border")
+	cardWidth := query.Get("card_width")
+	titleColor := query.Get("title_color")
+	textColor := query.Get("text_color")
+	bgColor := query.Get("bg_color")
+	theme := query.Get("theme")
+	layout := query.Get("layout")
+	langsCount := query.Get("langs_count")
+	excludeRepo := query.Get("exclude_repo")
+	sizeWeight := query.Get("size_weight")
+	countWeight := query.Get("count_weight")
+	customTitle := query.Get("custom_title")
+	locale := query.Get("locale")
+	borderRadius := query.Get("border_radius")
+	borderColor := query.Get("border_color")
+	disableAnimations := query.Get("disable_animations")
+	hideProgress := query.Get("hide_progress")
+	statsFormat := query.Get("stats_format")
 
-	c.Header("Content-Type", "image/svg+xml")
+	w.Header().Set("Content-Type", "image/svg+xml")
 
 	// Guard access
 	colors := map[string]string{
@@ -48,9 +48,10 @@ func TopLangsHandler(c *gin.Context) {
 		"theme":        theme,
 	}
 
-	accessResult := common.GuardAccess(c.Writer, username, "username", colors)
+	accessResult := common.GuardAccess(w, username, "username", colors)
 	if !accessResult.IsPassed {
-		c.String(http.StatusForbidden, accessResult.Response)
+		// GuardAccess already set the status. Preserve the existing response body.
+		io.WriteString(w, accessResult.Response)
 		return
 	}
 
@@ -61,7 +62,8 @@ func TopLangsHandler(c *gin.Context) {
 			SecondaryMessage: "Language not found",
 			RenderOptions:    colors,
 		})
-		c.String(http.StatusBadRequest, errorSVG)
+		w.WriteHeader(http.StatusBadRequest)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -89,7 +91,7 @@ func TopLangsHandler(c *gin.Context) {
 	)
 
 	if err != nil {
-		common.SetErrorCacheHeaders(c.Writer)
+		common.SetErrorCacheHeaders(w)
 		errorSVG := common.RenderError(common.ErrorOptions{
 			Message:          err.Error(),
 			SecondaryMessage: common.RetrieveSecondaryMessage(err),
@@ -104,7 +106,8 @@ func TopLangsHandler(c *gin.Context) {
 				ShowRepoLink:     false,
 			})
 		}
-		c.String(http.StatusOK, errorSVG)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -115,7 +118,7 @@ func TopLangsHandler(c *gin.Context) {
 		common.TopLangsCardTTL.Min,
 		common.TopLangsCardTTL.Max,
 	)
-	common.SetCacheHeaders(c.Writer, cacheSecondsInt)
+	common.SetCacheHeaders(w, cacheSecondsInt)
 
 	// Parse options
 	cardWidthInt := 0
@@ -159,5 +162,6 @@ func TopLangsHandler(c *gin.Context) {
 		StatsFormat:       statsFormat,
 	})
 
-	c.String(http.StatusOK, cardSVG)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, cardSVG)
 }

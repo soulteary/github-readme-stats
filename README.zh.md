@@ -476,7 +476,7 @@ GET /api/wakatime?username=USERNAME
 所有主要功能都已实现：
 
 - ✅ 项目基础结构
-- ✅ HTTP 服务器 (Gin)
+- ✅ HTTP 服务器 (`net/http`)
 - ✅ GitHub API 集成 (GraphQL + REST)
 - ✅ 重试机制和多 PAT 支持
 - ✅ 缓存处理

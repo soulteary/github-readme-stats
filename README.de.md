@@ -476,7 +476,7 @@ GET /api/wakatime?username=USERNAME
 Alle Hauptfunktionen wurden implementiert:
 
 - ✅ Projekt-Basisstruktur
-- ✅ HTTP-Server (Gin)
+- ✅ HTTP-Server (`net/http`)
 - ✅ GitHub API-Integration (GraphQL + REST)
 - ✅ Wiederholungsmechanismus und Multi-PAT-Unterstützung
 - ✅ Cache-Verwaltung

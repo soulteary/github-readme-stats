@@ -1,11 +1,11 @@
 package api
 
 import (
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-readme-stats/internal/cards"
 	"github.com/soulteary/github-readme-stats/internal/common"
 	"github.com/soulteary/github-readme-stats/internal/fetchers"
@@ -13,39 +13,39 @@ import (
 )
 
 // StatsHandler handles the /api route
-func StatsHandler(c *gin.Context) {
-	// Get query parameters
-	username := c.Query("username")
-	hide := c.Query("hide")
-	hideTitle := c.Query("hide_title")
-	hideBorder := c.Query("hide_border")
-	cardWidth := c.Query("card_width")
-	hideRank := c.Query("hide_rank")
-	showIcons := c.Query("show_icons")
-	includeAllCommits := c.Query("include_all_commits")
-	commitsYear := c.Query("commits_year")
-	lineHeight := c.Query("line_height")
-	titleColor := c.Query("title_color")
-	ringColor := c.Query("ring_color")
-	iconColor := c.Query("icon_color")
-	textColor := c.Query("text_color")
-	textBold := c.Query("text_bold")
-	bgColor := c.Query("bg_color")
-	theme := c.Query("theme")
-	cacheSeconds := c.Query("cache_seconds")
-	excludeRepo := c.Query("exclude_repo")
-	customTitle := c.Query("custom_title")
-	locale := c.Query("locale")
-	disableAnimations := c.Query("disable_animations")
-	borderRadius := c.Query("border_radius")
-	numberFormat := c.Query("number_format")
-	numberPrecision := c.Query("number_precision")
-	borderColor := c.Query("border_color")
-	rankIcon := c.Query("rank_icon")
-	show := c.Query("show")
+func StatsHandler(w http.ResponseWriter, req *http.Request) {
+	query := req.URL.Query()
+	username := query.Get("username")
+	hide := query.Get("hide")
+	hideTitle := query.Get("hide_title")
+	hideBorder := query.Get("hide_border")
+	cardWidth := query.Get("card_width")
+	hideRank := query.Get("hide_rank")
+	showIcons := query.Get("show_icons")
+	includeAllCommits := query.Get("include_all_commits")
+	commitsYear := query.Get("commits_year")
+	lineHeight := query.Get("line_height")
+	titleColor := query.Get("title_color")
+	ringColor := query.Get("ring_color")
+	iconColor := query.Get("icon_color")
+	textColor := query.Get("text_color")
+	textBold := query.Get("text_bold")
+	bgColor := query.Get("bg_color")
+	theme := query.Get("theme")
+	cacheSeconds := query.Get("cache_seconds")
+	excludeRepo := query.Get("exclude_repo")
+	customTitle := query.Get("custom_title")
+	locale := query.Get("locale")
+	disableAnimations := query.Get("disable_animations")
+	borderRadius := query.Get("border_radius")
+	numberFormat := query.Get("number_format")
+	numberPrecision := query.Get("number_precision")
+	borderColor := query.Get("border_color")
+	rankIcon := query.Get("rank_icon")
+	show := query.Get("show")
 
 	// Set content type
-	c.Header("Content-Type", "image/svg+xml")
+	w.Header().Set("Content-Type", "image/svg+xml")
 
 	// Guard access
 	colors := map[string]string{
@@ -56,9 +56,10 @@ func StatsHandler(c *gin.Context) {
 		"theme":        theme,
 	}
 
-	accessResult := common.GuardAccess(c.Writer, username, "username", colors)
+	accessResult := common.GuardAccess(w, username, "username", colors)
 	if !accessResult.IsPassed {
-		c.String(http.StatusForbidden, accessResult.Response)
+		// GuardAccess already set the status. Preserve the existing response body.
+		io.WriteString(w, accessResult.Response)
 		return
 	}
 
@@ -69,7 +70,8 @@ func StatsHandler(c *gin.Context) {
 			SecondaryMessage: "Language not found",
 			RenderOptions:    colors,
 		})
-		c.String(http.StatusBadRequest, errorSVG)
+		w.WriteHeader(http.StatusBadRequest)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -99,7 +101,7 @@ func StatsHandler(c *gin.Context) {
 	)
 
 	if err != nil {
-		common.SetErrorCacheHeaders(c.Writer)
+		common.SetErrorCacheHeaders(w)
 		errorSVG := common.RenderError(common.ErrorOptions{
 			Message:          err.Error(),
 			SecondaryMessage: common.RetrieveSecondaryMessage(err),
@@ -114,7 +116,8 @@ func StatsHandler(c *gin.Context) {
 				ShowRepoLink:     false,
 			})
 		}
-		c.String(http.StatusOK, errorSVG)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -131,7 +134,7 @@ func StatsHandler(c *gin.Context) {
 		common.StatsCardTTL.Min,
 		common.StatsCardTTL.Max,
 	)
-	common.SetCacheHeaders(c.Writer, cacheSecondsInt)
+	common.SetCacheHeaders(w, cacheSecondsInt)
 
 	// Parse options
 	hideArray := common.ParseArray(hide)
@@ -183,7 +186,8 @@ func StatsHandler(c *gin.Context) {
 		Show:              showStats,
 	})
 
-	c.String(http.StatusOK, cardSVG)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, cardSVG)
 }
 
 func containsString(slice []string, item string) bool {

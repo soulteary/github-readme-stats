@@ -4,11 +4,11 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net/http"
 	"net/url"
 	"os"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/soulteary/github-readme-stats/internal/api"
 )
@@ -29,24 +29,6 @@ func main() {
 		return
 	}
 
-	// Set Gin mode
-	if os.Getenv("NODE_ENV") == "production" {
-		gin.SetMode(gin.ReleaseMode)
-	}
-
-	// Create Gin router
-	r := gin.Default()
-
-	// API routes
-	apiGroup := r.Group("/api")
-	{
-		apiGroup.GET("/", api.StatsHandler)
-		apiGroup.GET("/pin", api.PinHandler)
-		apiGroup.GET("/top-langs", api.TopLangsHandler)
-		apiGroup.GET("/gist", api.GistHandler)
-		apiGroup.GET("/wakatime", api.WakaTimeHandler)
-	}
-
 	// Get port from environment or use default
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -56,7 +38,7 @@ func main() {
 	// Start server
 	addr := fmt.Sprintf("0.0.0.0:%s", port)
 	log.Printf("Server running on port %s", port)
-	if err := r.Run(addr); err != nil {
+	if err := http.ListenAndServe(addr, api.NewHandler()); err != nil {
 		log.Fatal(err)
 	}
 }

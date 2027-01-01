@@ -1,11 +1,11 @@
 package api
 
 import (
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-readme-stats/internal/cards"
 	"github.com/soulteary/github-readme-stats/internal/common"
 	"github.com/soulteary/github-readme-stats/internal/fetchers"
@@ -13,24 +13,24 @@ import (
 )
 
 // PinHandler handles the /api/pin route
-func PinHandler(c *gin.Context) {
-	// Get query parameters
-	username := c.Query("username")
-	repo := c.Query("repo")
-	hideBorder := c.Query("hide_border")
-	titleColor := c.Query("title_color")
-	iconColor := c.Query("icon_color")
-	textColor := c.Query("text_color")
-	bgColor := c.Query("bg_color")
-	theme := c.Query("theme")
-	showOwner := c.Query("show_owner")
-	cacheSeconds := c.Query("cache_seconds")
-	locale := c.Query("locale")
-	borderRadius := c.Query("border_radius")
-	borderColor := c.Query("border_color")
-	descriptionLinesCount := c.Query("description_lines_count")
+func PinHandler(w http.ResponseWriter, req *http.Request) {
+	query := req.URL.Query()
+	username := query.Get("username")
+	repo := query.Get("repo")
+	hideBorder := query.Get("hide_border")
+	titleColor := query.Get("title_color")
+	iconColor := query.Get("icon_color")
+	textColor := query.Get("text_color")
+	bgColor := query.Get("bg_color")
+	theme := query.Get("theme")
+	showOwner := query.Get("show_owner")
+	cacheSeconds := query.Get("cache_seconds")
+	locale := query.Get("locale")
+	borderRadius := query.Get("border_radius")
+	borderColor := query.Get("border_color")
+	descriptionLinesCount := query.Get("description_lines_count")
 
-	c.Header("Content-Type", "image/svg+xml")
+	w.Header().Set("Content-Type", "image/svg+xml")
 
 	// Guard access
 	colors := map[string]string{
@@ -41,9 +41,10 @@ func PinHandler(c *gin.Context) {
 		"theme":        theme,
 	}
 
-	accessResult := common.GuardAccess(c.Writer, username, "username", colors)
+	accessResult := common.GuardAccess(w, username, "username", colors)
 	if !accessResult.IsPassed {
-		c.String(http.StatusForbidden, accessResult.Response)
+		// GuardAccess already set the status. Preserve the existing response body.
+		io.WriteString(w, accessResult.Response)
 		return
 	}
 
@@ -54,14 +55,15 @@ func PinHandler(c *gin.Context) {
 			SecondaryMessage: "Language not found",
 			RenderOptions:    colors,
 		})
-		c.String(http.StatusBadRequest, errorSVG)
+		w.WriteHeader(http.StatusBadRequest)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
 	// Fetch repo data
 	repoData, err := fetchers.FetchRepo(username, repo)
 	if err != nil {
-		common.SetErrorCacheHeaders(c.Writer)
+		common.SetErrorCacheHeaders(w)
 		showRepoLink := true
 		if _, ok := err.(*common.MissingParamError); ok {
 			showRepoLink = false
@@ -72,7 +74,8 @@ func PinHandler(c *gin.Context) {
 			RenderOptions:    colors,
 			ShowRepoLink:     showRepoLink,
 		})
-		c.String(http.StatusOK, errorSVG)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -89,7 +92,7 @@ func PinHandler(c *gin.Context) {
 		common.PinCardTTL.Min,
 		common.PinCardTTL.Max,
 	)
-	common.SetCacheHeaders(c.Writer, cacheSecondsInt)
+	common.SetCacheHeaders(w, cacheSecondsInt)
 
 	// Parse options
 	borderRadiusFloat := 4.5
@@ -119,5 +122,6 @@ func PinHandler(c *gin.Context) {
 		DescriptionLinesCount: descriptionLinesCountInt,
 	})
 
-	c.String(http.StatusOK, cardSVG)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, cardSVG)
 }

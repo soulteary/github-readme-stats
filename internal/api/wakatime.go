@@ -1,40 +1,40 @@
 package api
 
 import (
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-readme-stats/internal/cards"
 	"github.com/soulteary/github-readme-stats/internal/common"
 	"github.com/soulteary/github-readme-stats/internal/fetchers"
 )
 
 // WakaTimeHandler handles the /api/wakatime route
-func WakaTimeHandler(c *gin.Context) {
-	// Get query parameters
-	username := c.Query("username")
-	hide := c.Query("hide")
-	hideTitle := c.Query("hide_title")
-	cardWidth := c.Query("card_width")
-	lineHeight := c.Query("line_height")
-	hideProgress := c.Query("hide_progress")
-	customTitle := c.Query("custom_title")
-	layout := c.Query("layout")
-	langsCount := c.Query("langs_count")
-	apiDomain := c.Query("api_domain")
-	displayFormat := c.Query("display_format")
-	titleColor := c.Query("title_color")
-	textColor := c.Query("text_color")
-	bgColor := c.Query("bg_color")
-	theme := c.Query("theme")
-	borderRadius := c.Query("border_radius")
-	borderColor := c.Query("border_color")
-	disableAnimations := c.Query("disable_animations")
-	locale := c.Query("locale")
+func WakaTimeHandler(w http.ResponseWriter, req *http.Request) {
+	query := req.URL.Query()
+	username := query.Get("username")
+	hide := query.Get("hide")
+	hideTitle := query.Get("hide_title")
+	cardWidth := query.Get("card_width")
+	lineHeight := query.Get("line_height")
+	hideProgress := query.Get("hide_progress")
+	customTitle := query.Get("custom_title")
+	layout := query.Get("layout")
+	langsCount := query.Get("langs_count")
+	apiDomain := query.Get("api_domain")
+	displayFormat := query.Get("display_format")
+	titleColor := query.Get("title_color")
+	textColor := query.Get("text_color")
+	bgColor := query.Get("bg_color")
+	theme := query.Get("theme")
+	borderRadius := query.Get("border_radius")
+	borderColor := query.Get("border_color")
+	disableAnimations := query.Get("disable_animations")
+	locale := query.Get("locale")
 
-	c.Header("Content-Type", "image/svg+xml")
+	w.Header().Set("Content-Type", "image/svg+xml")
 
 	// Guard access
 	colors := map[string]string{
@@ -45,16 +45,17 @@ func WakaTimeHandler(c *gin.Context) {
 		"theme":        theme,
 	}
 
-	accessResult := common.GuardAccess(c.Writer, username, "wakatime", colors)
+	accessResult := common.GuardAccess(w, username, "wakatime", colors)
 	if !accessResult.IsPassed {
-		c.String(http.StatusForbidden, accessResult.Response)
+		// GuardAccess already set the status. Preserve the existing response body.
+		io.WriteString(w, accessResult.Response)
 		return
 	}
 
 	// Fetch WakaTime data
 	wakatimeData, err := fetchers.FetchWakaTimeStats(username, apiDomain)
 	if err != nil {
-		common.SetErrorCacheHeaders(c.Writer)
+		common.SetErrorCacheHeaders(w)
 		errorSVG := common.RenderError(common.ErrorOptions{
 			Message:          err.Error(),
 			SecondaryMessage: common.RetrieveSecondaryMessage(err),
@@ -69,7 +70,8 @@ func WakaTimeHandler(c *gin.Context) {
 				ShowRepoLink:     false,
 			})
 		}
-		c.String(http.StatusOK, errorSVG)
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, errorSVG)
 		return
 	}
 
@@ -80,7 +82,7 @@ func WakaTimeHandler(c *gin.Context) {
 		common.WakaTimeCardTTL.Min,
 		common.WakaTimeCardTTL.Max,
 	)
-	common.SetCacheHeaders(c.Writer, cacheSecondsInt)
+	common.SetCacheHeaders(w, cacheSecondsInt)
 
 	// Parse options
 	cardWidthInt := 0
@@ -127,7 +129,8 @@ func WakaTimeHandler(c *gin.Context) {
 		Locale:            strings.ToLower(locale),
 	})
 
-	c.String(http.StatusOK, cardSVG)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, cardSVG)
 }
 
 const wakaTimeDefaultLineHeight = 25
